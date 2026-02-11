@@ -1,0 +1,569 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>Mission Control: Mars & Beyond</title>\
+    <link rel="preconnect" href="https://fonts.googleapis.com">\
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">\
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\
+    \
+    <!-- MathJax Configuration -->\
+    <script>\
+        window.MathJax = \{\
+            tex: \{\
+                inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],\
+                displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']]\
+            \}\
+        \};\
+    </script>\
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>\
+\
+    <style>\
+        :root \{\
+            --neon-cyan: #00ffff;\
+            --neon-magenta: #ff00ff;\
+            --bg-dark: #0b0e14;\
+            --panel-bg: rgba(15, 23, 42, 0.9);\
+            --terminal-green: #daffde;\
+        \}\
+\
+        * \{ box-sizing: border-box; \}\
+        body \{\
+            background-color: var(--bg-dark);\
+            color: white;\
+            font-family: 'Montserrat', sans-serif;\
+            margin: 0;\
+            overflow-x: hidden;\
+            background-image: \
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),\
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);\
+            background-size: 50px 50px;\
+        \}\
+\
+        .container \{\
+            max-width: 1200px;\
+            margin: 0 auto;\
+            padding: 40px 20px;\
+        \}\
+\
+        header \{\
+            text-align: center;\
+            border-bottom: 2px solid var(--neon-magenta);\
+            margin-bottom: 40px;\
+            padding-bottom: 20px;\
+        \}\
+\
+        h1 \{ font-size: 3rem; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 4px; margin: 0; \}\
+        .subtitle \{ font-family: 'Roboto Mono'; color: var(--neon-magenta); font-size: 1.2rem; \}\
+\
+        .dashboard-grid \{\
+            display: grid;\
+            grid-template-columns: 1fr 1fr;\
+            gap: 30px;\
+        \}\
+\
+        .card \{\
+            background: var(--panel-bg);\
+            border: 1px solid #334155;\
+            padding: 25px;\
+            position: relative;\
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.1);\
+        \}\
+\
+        .card::before \{\
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px;\
+            background: linear-gradient(90deg, var(--neon-magenta), var(--neon-cyan));\
+        \}\
+\
+        h2 \{ color: var(--neon-cyan); font-size: 1.5rem; margin-top: 0; text-transform: uppercase; border-left: 4px solid var(--neon-magenta); padding-left: 15px; \}\
+        \
+        .mono \{ font-family: 'Roboto Mono', monospace; color: var(--terminal-green); \}\
+\
+        #well-viz, #vector-viz \{\
+            width: 100%;\
+            height: 300px;\
+            background: #000;\
+            border: 1px solid #222;\
+            cursor: crosshair;\
+            position: relative;\
+            overflow: hidden;\
+        \}\
+\
+        .probe \{\
+            width: 12px;\
+            height: 12px;\
+            background: var(--neon-magenta);\
+            border-radius: 50%;\
+            position: absolute;\
+            box-shadow: 0 0 10px var(--neon-magenta);\
+            transform: translate(-50%, -50%);\
+        \}\
+\
+        .sim-controls \{\
+            display: flex;\
+            flex-direction: column;\
+            gap: 15px;\
+            margin-top: 20px;\
+        \}\
+\
+        input[type="range"], input[type="number"] \{\
+            width: 100%;\
+            accent-color: var(--neon-cyan);\
+            background: rgba(0,0,0,0.3);\
+            border: 1px solid #334155;\
+            color: var(--terminal-green);\
+            padding: 5px;\
+            font-family: 'Roboto Mono';\
+        \}\
+\
+        button \{\
+            background: transparent;\
+            border: 1px solid var(--neon-cyan);\
+            color: var(--neon-cyan);\
+            padding: 10px 20px;\
+            font-family: 'Roboto Mono';\
+            text-transform: uppercase;\
+            cursor: pointer;\
+            transition: 0.3s;\
+        \}\
+\
+        button:hover \{\
+            background: var(--neon-cyan);\
+            color: black;\
+            box-shadow: 0 0 20px var(--neon-cyan);\
+        \}\
+\
+        .rail-viz \{\
+            height: 60px;\
+            background: #1e293b;\
+            margin: 20px 0;\
+            position: relative;\
+            border: 2px solid #334155;\
+            overflow: hidden;\
+        \}\
+\
+        .ore-packet \{\
+            width: 30px;\
+            height: 30px;\
+            background: #94a3b8;\
+            position: absolute;\
+            top: 15px;\
+            left: 0;\
+            border: 2px solid white;\
+        \}\
+\
+        .status-badge \{\
+            display: inline-block;\
+            padding: 5px 10px;\
+            font-size: 0.8rem;\
+            font-weight: bold;\
+            text-transform: uppercase;\
+            margin-bottom: 10px;\
+        \}\
+\
+        .success \{ background: #064e3b; color: #34d399; border: 1px solid #34d399; \}\
+        .fail \{ background: #7f1d1d; color: #f87171; border: 1px solid #f87171; \}\
+\
+        .calc-box \{\
+            background: rgba(0,0,0,0.4);\
+            padding: 15px;\
+            margin-top: 15px;\
+            border-radius: 4px;\
+        \}\
+\
+        .calc-label \{\
+            font-size: 0.8rem;\
+            color: #94a3b8;\
+            display: block;\
+            margin-bottom: 5px;\
+        \}\
+\
+        @media (max-width: 900px) \{\
+            .dashboard-grid \{ grid-template-columns: 1fr; \}\
+        \}\
+    </style>\
+</head>\
+<body>\
+\
+<div class="container">\
+    <header>\
+        <h1>Mission Control: 2100</h1>\
+        <div class="subtitle">AP Physics Simulation Alpha v1.0</div>\
+    </header>\
+\
+    <div class="dashboard-grid">\
+        \
+        <!-- Module 1: The Sun's Gravity Well -->\
+        <div class="card">\
+            <h2>The Sun's Energy Well</h2>\
+            <p>Drag the probe to explore the gravitational potential energy ($U_g$).</p>\
+            <div id="well-viz">\
+                <canvas id="wellCanvas"></canvas>\
+                <div id="probe" class="probe"></div>\
+            </div>\
+            <div class="mono" style="margin-top: 15px; background: rgba(0,0,0,0.5); padding: 15px;">\
+                Distance ($r$): <span id="distVal">0</span> AU<br>\
+                Potential ($U_g$): <span id="energyVal">0</span> GJ\
+            </div>\
+        </div>\
+\
+        <!-- Module 2: Magnetic Launcher -->\
+        <div class="card">\
+            <h2>Magnetic Launcher</h2>\
+            <p>Launch M-Type ore from asteroid Psyche-16.</p>\
+            <div class="sim-controls">\
+                <label class="mono">Rail Length: <span id="lenVal">5.0</span>m</label>\
+                <input type="range" id="lengthSlider" min="1" max="10" step="0.5" value="5">\
+                \
+                <label class="mono">Lorentz Force (Current): <span id="forceVal">0.05</span> N</label>\
+                <input type="range" id="forceSlider" min="0.01" max="0.15" step="0.01" value="0.05">\
+                \
+                <button onclick="launchOre()">Initiate Launch</button>\
+            </div>\
+            \
+            <div class="rail-viz" id="railContainer">\
+                <div id="ore" class="ore-packet"></div>\
+            </div>\
+\
+            <div id="launchStatus" class="mono" style="min-height: 60px;">\
+                Status: IDLE<br>\
+                Escape Velocity Required: $1.2 \\text\{ m/s\}$\
+            </div>\
+        </div>\
+\
+        <!-- Module 3: Vector Reference -->\
+        <div class="card">\
+            <h2>Reference Frame Vector Addition</h2>\
+            <p>Drag the <strong>magenta</strong> vector tip. Retro-grade motion (pointing left) results in a negative relative velocity.</p>\
+            <div id="vector-viz">\
+                <canvas id="vectorCanvas"></canvas>\
+            </div>\
+            <div class="mono" style="margin-top: 15px; background: rgba(0,0,0,0.5); padding: 10px; font-size: 0.9rem;">\
+                <span style="color:var(--neon-cyan)">$V_\{\\text\{planet\}\} \\approx +30,000 \\text\{ m/s\}$</span><br>\
+                <span style="color:var(--neon-magenta)">$V_\{\\text\{ship/planet\}\} \\approx$ <span id="vShipVal">5,000</span> m/s</span><br>\
+                <span style="color:#fff">Resultant $V_\{\\text\{total\}\} \\approx$ <span id="vTotalVal">35,000</span> m/s</span>\
+            </div>\
+        </div>\
+\
+        <!-- Module 4: Target Analysis (Expanded) -->\
+        <div class="card">\
+            <h2>Target: Psyche-16</h2>\
+            <table style="width: 100%; border-collapse: collapse;" class="mono">\
+                <tr style="border-bottom: 1px solid #334155;">\
+                    <td style="padding: 10px 0;">Radius ($R$)</td>\
+                    <td style="text-align: right;">113 km</td>\
+                </tr>\
+                <tr style="border-bottom: 1px solid #334155;">\
+                    <td style="padding: 10px 0;">Mass ($M$)</td>\
+                    <td style="text-align: right;">$2.2 \\times 10^\{19\} \\text\{ kg\}$</td>\
+                </tr>\
+            </table>\
+\
+            <div class="calc-box">\
+                <label class="calc-label mono">1. WEIGHT CALCULATOR</label>\
+                <div style="display: flex; gap: 10px; align-items: center;">\
+                    <input type="number" id="weightInput" value="70" step="5" class="mono">\
+                    <span class="mono">kg (Earth Mass)</span>\
+                </div>\
+                <p class="mono" style="color: var(--neon-cyan); margin: 10px 0 0 0;">\
+                    Weight on Psyche: <span id="psycheWeight">1.03</span> N\
+                </p>\
+                <p style="font-size: 0.7rem; color: #64748b;">$g \\approx 0.144 \\text\{ m/s\}^2$ ($1.5\\%$ of Earth gravity)</p>\
+            </div>\
+\
+            <div class="calc-box">\
+                <label class="calc-label mono">2. RESOURCE ESTIMATOR</label>\
+                <div class="sim-controls">\
+                    <label class="mono" style="font-size: 0.7rem;">Percent Metal: <span id="metalVal">40</span>%</label>\
+                    <input type="range" id="metalSlider" min="1" max="100" value="40">\
+                </div>\
+                <p class="mono" style="color: var(--neon-magenta); margin: 10px 0 0 0;">\
+                    Est. Value: $<span id="resourceValue">4.0</span> Quintillion\
+                </p>\
+            </div>\
+\
+            <div class="calc-box">\
+                <label class="calc-label mono">3. ORBITAL PARAMETERS</label>\
+                <div class="sim-controls">\
+                    <label class="mono" style="font-size: 0.7rem;">Altitude above surface: <span id="altVal">50</span> km</label>\
+                    <input type="range" id="altSlider" min="10" max="500" value="50">\
+                </div>\
+                <p class="mono" style="color: #fff; margin: 10px 0 0 0;">\
+                    $v_\{\\text\{orbit\}\} \\approx$ <span id="orbitVel">94.8</span> m/s\
+                </p>\
+                <p style="font-size: 0.7rem; color: #64748b;">$v_o = \\sqrt\{GM/r\}$</p>\
+            </div>\
+        </div>\
+\
+        <!-- Module 5: Escape Velocity Laboratory -->\
+        <div class="card" style="grid-column: span 2;">\
+            <h2>Escape Velocity Laboratory</h2>\
+            <p>Adjust the properties of an arbitrary asteroid to determine its escape velocity.</p>\
+            \
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">\
+                <div class="sim-controls">\
+                    <label class="mono">Diameter: <span id="diaLab">250</span> km</label>\
+                    <input type="range" id="diaSlider" min="10" max="1000" step="10" value="250">\
+                    \
+                    <label class="mono">Average Density: <span id="densLab">3500</span> kg/m\'b3</label>\
+                    <input type="range" id="densSlider" min="500" max="8000" step="100" value="3500">\
+                    \
+                    <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 10px;">\
+                        Note: Density of water is $1000 \\text\{ kg/m\}^3$; Iron is $\\approx 7800 \\text\{ kg/m\}^3$.\
+                    </div>\
+                </div>\
+\
+                <div class="calc-box" style="margin-top: 0; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--neon-cyan);">\
+                    <div class="mono" style="text-align: center; font-size: 1.2rem; color: var(--neon-cyan); margin-bottom: 15px;">\
+                        Calculated Escape Velocity\
+                    </div>\
+                    <div class="mono" style="text-align: center; font-size: 2.5rem; color: #fff;">\
+                        <span id="escVelRes">0</span> m/s\
+                    </div>\
+                    <div class="mono" style="text-align: center; font-size: 0.9rem; color: var(--neon-magenta); margin-top: 10px;">\
+                        $v_e = \\sqrt\{\\frac\{2GM\}\{R\}\}$\
+                    </div>\
+                    <div style="font-size: 0.7rem; color: #64748b; margin-top: 20px; text-align: center;">\
+                        Calculated Mass: <span id="calcMass">0</span> kg\
+                    </div>\
+                </div>\
+            </div>\
+        </div>\
+\
+    </div>\
+</div>\
+\
+<script>\
+    // --- UTILS ---\
+    function drawArrow(ctx, fromx, fromy, tox, toy, color, label) \{\
+        const headlen = 10;\
+        const dx = tox - fromx;\
+        const dy = toy - fromy;\
+        const angle = Math.atan2(dy, dx);\
+        \
+        ctx.strokeStyle = color;\
+        ctx.fillStyle = color;\
+        ctx.lineWidth = 3;\
+        \
+        ctx.beginPath();\
+        ctx.moveTo(fromx, fromy);\
+        ctx.lineTo(tox, toy);\
+        ctx.stroke();\
+        \
+        ctx.beginPath();\
+        ctx.moveTo(tox, toy);\
+        ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));\
+        ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));\
+        ctx.closePath();\
+        ctx.fill();\
+        \
+        if (label) \{\
+            ctx.fillStyle = color;\
+            ctx.font = "bold 12px Roboto Mono";\
+            ctx.fillText(label, (fromx + tox) / 2, (fromy + toy) / 2 - 10);\
+        \}\
+    \}\
+\
+    // --- MODULE 1: GRAVITY WELL LOGIC ---\
+    const wellCanvas = document.getElementById('wellCanvas');\
+    const wCtx = wellCanvas.getContext('2d');\
+    const probe = document.getElementById('probe');\
+    const wellContainer = document.getElementById('well-viz');\
+    \
+    function initWell() \{\
+        wellCanvas.width = wellContainer.clientWidth;\
+        wellCanvas.height = wellContainer.clientHeight;\
+        drawWell();\
+    \}\
+\
+    function drawWell() \{\
+        wCtx.clearRect(0, 0, wellCanvas.width, wellCanvas.height);\
+        wCtx.strokeStyle = '#00ffff44';\
+        wCtx.lineWidth = 1;\
+        wCtx.beginPath();\
+        wCtx.moveTo(0, wellCanvas.height);\
+        for(let x = 0; x < wellCanvas.width; x++) \{\
+            let y = wellCanvas.height - (3000 / (x + 20));\
+            wCtx.lineTo(x, y);\
+        \}\
+        wCtx.stroke();\
+        wCtx.fillStyle = '#ff0';\
+        wCtx.shadowBlur = 20;\
+        wCtx.shadowColor = '#ff0';\
+        wCtx.beginPath();\
+        wCtx.arc(0, wellCanvas.height, 40, 0, Math.PI*2);\
+        wCtx.fill();\
+        wCtx.shadowBlur = 0;\
+    \}\
+\
+    wellContainer.addEventListener('mousemove', (e) => \{\
+        const rect = wellContainer.getBoundingClientRect();\
+        const x = e.clientX - rect.left;\
+        const y = wellCanvas.height - (3000 / (x + 20));\
+        probe.style.left = x + 'px';\
+        probe.style.top = y + 'px';\
+        const au = (x / wellCanvas.width * 5).toFixed(2);\
+        const energy = -(1000 / (parseFloat(au) + 0.1)).toFixed(1);\
+        document.getElementById('distVal').innerText = au;\
+        document.getElementById('energyVal').innerText = energy;\
+    \});\
+\
+    // --- MODULE 2: LAUNCHER LOGIC ---\
+    const ore = document.getElementById('ore');\
+    const lengthSlider = document.getElementById('lengthSlider');\
+    const forceSlider = document.getElementById('forceSlider');\
+    const vEsc = 1.2;\
+\
+    lengthSlider.oninput = function() \{ document.getElementById('lenVal').innerText = this.value; \}\
+    forceSlider.oninput = function() \{ document.getElementById('forceVal').innerText = this.value; \}\
+\
+    function launchOre() \{\
+        const L = parseFloat(lengthSlider.value);\
+        const F = parseFloat(forceSlider.value);\
+        const m = 0.05;\
+        const a = F / m;\
+        const vFinal = Math.sqrt(2 * a * L);\
+        const time = (vFinal / a) * 1000;\
+        ore.style.transition = `left $\{time\}ms cubic-bezier(.42, 0, 1, 1)`;\
+        ore.style.left = '90%';\
+        setTimeout(() => \{\
+            const status = document.getElementById('launchStatus');\
+            const success = vFinal >= vEsc;\
+            status.innerHTML = `\
+                <div class="status-badge $\{success ? 'success' : 'fail'\}">$\{success ? 'ESCAPE SUCCESS' : 'CRASHED'\}</div><br>\
+                Exit Velocity: $\{vFinal.toFixed(2)\} m/s<br>\
+                $\{success ? 'Ore reaching Earth orbit.' : 'Ore pulled back to asteroid surface.'\}\
+            `;\
+            setTimeout(() => \{\
+                ore.style.transition = 'none';\
+                ore.style.left = '0';\
+            \}, 2000);\
+        \}, time);\
+    \}\
+\
+    // --- MODULE 3: VECTOR LOGIC ---\
+    const vecCanvas = document.getElementById('vectorCanvas');\
+    const vCtx = vecCanvas.getContext('2d');\
+    const vecContainer = document.getElementById('vector-viz');\
+    let shipVecRel = \{ x: 50, y: 0 \}; \
+    let isDragging = false;\
+\
+    function initVectors() \{\
+        vecCanvas.width = vecContainer.clientWidth;\
+        vecCanvas.height = vecContainer.clientHeight;\
+        updateVectors();\
+    \}\
+\
+    function updateVectors() \{\
+        vCtx.clearRect(0, 0, vecCanvas.width, vecCanvas.height);\
+        const origin = \{ x: 100, y: 150 \}; \
+        const vPlanetPx = 100; \
+        const earthTip = \{ x: origin.x + vPlanetPx, y: origin.y \}; \
+        const shipTip = \{ x: earthTip.x + shipVecRel.x, y: earthTip.y + shipVecRel.y \};\
+\
+        vCtx.strokeStyle = "#1e293b";\
+        vCtx.lineWidth = 1;\
+        for(let i=0; i<vecCanvas.width; i+=40) \{\
+            vCtx.beginPath(); vCtx.moveTo(i,0); vCtx.lineTo(i, vecCanvas.height); vCtx.stroke();\
+            vCtx.beginPath(); vCtx.moveTo(0,i); vCtx.lineTo(vecCanvas.width, i); vCtx.stroke();\
+        \}\
+\
+        vCtx.fillStyle = "white";\
+        vCtx.beginPath(); vCtx.arc(origin.x, origin.y, 3, 0, Math.PI*2); vCtx.fill();\
+        drawArrow(vCtx, origin.x, origin.y, earthTip.x, earthTip.y, "#00ffff", "V_planet");\
+        drawArrow(vCtx, earthTip.x, earthTip.y, shipTip.x, shipTip.y, "#ff00ff", "V_ship/planet");\
+        vCtx.setLineDash([5, 5]);\
+        drawArrow(vCtx, origin.x, origin.y, shipTip.x, shipTip.y, "#ffffff", "V_total");\
+        vCtx.setLineDash([]);\
+\
+        const scale = 30000 / vPlanetPx; \
+        const vShipX = shipVecRel.x * scale;\
+        const vPlanetX = 30000;\
+        const vTotalX = vPlanetX + vShipX;\
+        const vTotalY = -shipVecRel.y * scale; \
+        const vTotalMag = Math.sqrt(vTotalX**2 + vTotalY**2);\
+\
+        document.getElementById('vShipVal').innerText = (vShipX > 0 ? "+" : "") + Math.round(vShipX).toLocaleString();\
+        document.getElementById('vTotalVal').innerText = Math.round(vTotalMag).toLocaleString();\
+    \}\
+\
+    vecContainer.addEventListener('mousedown', () => isDragging = true);\
+    window.addEventListener('mouseup', () => isDragging = false);\
+    vecContainer.addEventListener('mousemove', (e) => \{\
+        if (!isDragging) return;\
+        const rect = vecContainer.getBoundingClientRect();\
+        const origin = \{ x: 100, y: 150 \};\
+        const earthTip = \{ x: origin.x + 100, y: origin.y \};\
+        shipVecRel.x = (e.clientX - rect.left) - earthTip.x;\
+        shipVecRel.y = (e.clientY - rect.top) - earthTip.y;\
+        updateVectors();\
+    \});\
+\
+    // --- MODULE 4 & 5: CALCULATIONS ---\
+    const G = 6.6743e-11;\
+    const psycheMass = 2.2e19;\
+    const psycheRadius = 113000; \
+\
+    // Psyche Card Elements\
+    const weightInput = document.getElementById('weightInput');\
+    const metalSlider = document.getElementById('metalSlider');\
+    const altSlider = document.getElementById('altSlider');\
+\
+    // Escape Velocity Lab Elements\
+    const diaSlider = document.getElementById('diaSlider');\
+    const densSlider = document.getElementById('densSlider');\
+\
+    function updateCalculations() \{\
+        // Module 4: Psyche\
+        const weightMass = parseFloat(weightInput.value) || 0;\
+        const gPsyche = (G * psycheMass) / (psycheRadius**2);\
+        document.getElementById('psycheWeight').innerText = (weightMass * gPsyche).toFixed(2);\
+        \
+        const conc = metalSlider.value;\
+        document.getElementById('metalVal').innerText = conc;\
+        document.getElementById('resourceValue').innerText = ((conc / 100) * 10).toFixed(1);\
+        \
+        const alt = parseFloat(altSlider.value) * 1000;\
+        document.getElementById('altVal').innerText = (alt/1000).toFixed(0);\
+        document.getElementById('orbitVel').innerText = Math.sqrt((G * psycheMass) / (psycheRadius + alt)).toFixed(1);\
+\
+        // Module 5: Escape Velocity Lab\
+        const diameterKm = parseFloat(diaSlider.value);\
+        const density = parseFloat(densSlider.value);\
+        document.getElementById('diaLab').innerText = diameterKm;\
+        document.getElementById('densLab').innerText = density;\
+\
+        const radiusM = (diameterKm * 1000) / 2;\
+        const volume = (4/3) * Math.PI * Math.pow(radiusM, 3);\
+        const massKg = volume * density;\
+        \
+        const vEscape = Math.sqrt((2 * G * massKg) / radiusM);\
+        \
+        document.getElementById('escVelRes').innerText = vEscape.toFixed(1);\
+        document.getElementById('calcMass').innerText = massKg.toExponential(2);\
+    \}\
+\
+    [weightInput, metalSlider, altSlider, diaSlider, densSlider].forEach(el => el.oninput = updateCalculations);\
+\
+    window.onload = () => \{\
+        initWell();\
+        initVectors();\
+        updateCalculations();\
+    \};\
+    window.onresize = () => \{\
+        initWell();\
+        initVectors();\
+    \};\
+</script>\
+\
+</body>\
+</html>}
